@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="28" viewBox="0 0 1200 28" role="img" aria-label="divider">
+<style>.dash{animation:move 3s linear infinite}@keyframes move{to{stroke-dashoffset:-120}}
+.tw{animation:tw 2s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.3}50%{opacity:1}}</style>
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#FF6EC7"/><stop offset=".35" stop-color="#A78BFA"/><stop offset=".7" stop-color="#22D3EE"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
+<line x1="10" y1="14" x2="1190" y2="14" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-dasharray="26 14" class="dash"/>
+<path class="tw" transform="translate(594,7) scale(1.2)" d="M6 0 L7.5 4.5 L12 6 L7.5 7.5 L6 12 L4.5 7.5 L0 6 L4.5 4.5Z" fill="#FDE68A"/>
+<circle class="tw" cx="300" cy="14" r="4" fill="#FF6EC7"/><circle class="tw" cx="900" cy="14" r="4" fill="#22D3EE" style="animation-delay:1s"/>
+</svg>
