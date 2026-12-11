@@ -559,28 +559,80 @@ def banner():
     open(f"{ASSETS}/banner.svg", "w").write(svg)
     print("banner", len(svg))
 
-# ---------- pets sanctuary: NO card wrap, transparent ----------
-def sanctuary():
-    cols = 6; rows = math.ceil(len(PETS) / cols)
-    cell_w, cell_h, px = 196, 150, 9
-    W = cols * cell_w + 24; H = 76 + rows * cell_h
-    cells = ""
+# ---------- galaxy pixel banner card: pets live on it (bottom of README) ----------
+def galaxy_pets():
+    """One wide sharp-corner banner: flat pixel galaxy (no gradients) with
+    all 34 pets bouncing on it. No inner cards, no labels — simple."""
+    W, H = 1200, 460
+    rnd = random.Random(99)
+    stars = ""
+    for i in range(240):
+        x, y = rnd.uniform(6, W - 6), rnd.uniform(6, H - 6)
+        s = rnd.choice([2, 2, 3, 3, 4, 5])
+        c = rnd.choice(["#FFFFFF", "#FFFFFF", "#C9D1D9", "#8B949E", "#FDE68A", "#A5F3FC", "#F9A8D4"])
+        stars += (f'<rect class="tw" x="{x:.0f}" y="{y:.0f}" width="{s}" height="{s}" '
+                  f'fill="{c}" style="animation-delay:{rnd.uniform(0,3):.1f}s"/>')
+    # flat pixel nebula clusters (solid dark squares, no gradient)
+    neb = ""
+    for cx, cy, col in [(220, 120, "#1B1035"), (980, 100, "#0A2540"),
+                        (620, 70, "#2A0A2E"), (140, 330, "#0A2540"), (1080, 340, "#1B1035")]:
+        for i in range(46):
+            x = cx + rnd.gauss(0, 95); y = cy + rnd.gauss(0, 34)
+            s = rnd.choice([6, 8, 10, 14])
+            neb += f'<rect x="{x:.0f}" y="{y:.0f}" width="{s}" height="{s}" fill="{col}"/>'
+    def planet(cx, cy, r, bands, px=6):
+        """Pixel planet: square cells inside a circle, flat colour bands."""
+        out = ""
+        n = int(r * 2 / px)
+        for iy in range(n):
+            for ix in range(n):
+                dx, dy = ix - n / 2 + .5, iy - n / 2 + .5
+                if dx * dx + dy * dy <= (n / 2) ** 2:
+                    col = bands[min(len(bands) - 1, int((iy / n) * len(bands)))]
+                    out += (f'<rect x="{cx - r + ix * px}" y="{cy - r + iy * px}" '
+                            f'width="{px}" height="{px}" fill="{col}"/>')
+        return out
+    planets = planet(150, 118, 48, ["#F9A8D4", "#F472B6", "#EC4899", "#BE185D"])
+    planets += planet(1052, 104, 36, ["#A5F3FC", "#22D3EE", "#0891B2"])
+    planets += planet(880, 150, 24, ["#FDE68A", "#F59E0B", "#D97706"])
+    # ringed planet
+    planets += planet(330, 92, 30, ["#DDD6FE", "#A78BFA", "#7C3AED"])
+    ring = ""
+    for i in range(-9, 10):
+        if abs(i) > 3:
+            ring += (f'<rect x="{330 + i * 7}" y="{92 + abs(i) // 3}" width="7" height="5" fill="#FDE68A"/>'
+                     f'<rect x="{330 + i * 7}" y="{98 + abs(i) // 3}" width="7" height="4" fill="#F59E0B"/>')
+    # crescent moon (pixel circles offset)
+    moon = planet(806, 112, 27, ["#F8FAFC", "#E2E8F0", "#CBD5E1"])
+    moon_cut = planet(820, 104, 24, ["#000000"])
+    # comet: pixel head + stepped tail
+    comet = ""
+    for i in range(9):
+        s = 10 - i
+        comet += f'<rect x="{500 - i * 16}" y="{60 + i * 7}" width="{s}" height="{s}" fill="#A5F3FC" opacity="{1 - i * 0.1:.1f}"/>'
+    comet += '<rect x="498" y="56" width="14" height="14" fill="#FFFFFF"/>'
+    # all 34 pets, two rows, bouncing on the galaxy
+    pets = ""
     for i, pet in enumerate(PETS):
-        cx = 12 + (i % cols) * cell_w; cy = 76 + (i // cols) * cell_h
-        cells += pet_group(pet, cx + (cell_w - 14 * px) // 2, cy + 8, px,
-                           delay=(i % 7) * 0.28, dur=2.0 + (i % 5) * 0.35)
-        cells += (f'<text x="{cx + cell_w // 2}" y="{cy + cell_h - 24}" text-anchor="middle" '
-                  f'font-size="17" font-weight="600" fill="#8B949E" {FONT}>{pet[0]}</text>')
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Pixel Pet Sanctuary — {len(PETS)} original kawaii pixel pets">
+        row, col = divmod(i, 17)
+        x = 28 + col * 68; y = 196 + row * 118
+        pets += pet_group(pet, x, y, 4, delay=(i % 7) * 0.24, dur=1.9 + (i % 5) * 0.3)
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Pixel Pet Galaxy — 34 pixel pets on a galaxy banner">
 <style>
- .pet{{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}
- @keyframes bob{{0%,100%{{transform:translateY(0) rotate(-1.5deg)}}50%{{transform:translateY(-9px) rotate(1.5deg)}}}}
+ .pet{{animation:bob 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}
+ @keyframes bob{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-8px)}}}}
+ .tw{{animation:tw 2.8s ease-in-out infinite}} @keyframes tw{{0%,100%{{opacity:.25}}50%{{opacity:1}}}}
+ .drift{{animation:drift 7s ease-in-out infinite alternate}} @keyframes drift{{from{{transform:translateY(0)}}to{{transform:translateY(10px)}}}}
 </style>
-<text x="{W // 2}" y="46" text-anchor="middle" font-size="34" font-weight="800" letter-spacing="4" fill="#8B949E" {FONT}>PIXEL PET SANCTUARY</text>
-{cells}
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" fill="#000000" stroke="#2A2A2A" stroke-width="2"/>
+{neb}{stars}
+<g class="drift">{planets}{ring}{moon}{moon_cut}{comet}</g>
+<text x="600" y="58" text-anchor="middle" font-size="34" font-weight="800" letter-spacing="5" fill="#FFFFFF" {FONT}>PIXEL PET GALAXY</text>
+{pets}
+<text x="600" y="436" text-anchor="middle" font-size="17" fill="#9A9A9A" {FONT}>34 pixel pets, one galaxy — thanks for stopping by</text>
 </svg>'''
     open(f"{ASSETS}/pixel-pets.svg", "w").write(svg)
-    print("sanctuary", W, H, len(svg))
+    print("galaxy-pets", W, H, len(svg))
 
 # ---------- footer + divider: flat, sharp, monochrome ----------
 def footer():
@@ -615,7 +667,7 @@ def divider():
     print("divider", len(svg))
 
 if __name__ == "__main__":
-    contact_sheet(); portrait(); banner(); sanctuary(); footer(); divider()
+    contact_sheet(); portrait(); banner(); galaxy_pets(); footer(); divider()
     # export pet data for interactive page
     pets_js = []
     for name,tpl,over,bow in PETS:

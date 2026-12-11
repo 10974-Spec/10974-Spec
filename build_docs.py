@@ -40,15 +40,13 @@ h1{font-size:clamp(38px,7vw,72px);margin:10px 0 6px;line-height:1.05;color:#fff}
 section{margin-top:44px}
 section>h2{font-size:32px;text-align:center;margin:0 0 6px;color:#fff;letter-spacing:.08em}
 section>.lede{text-align:center;color:var(--muted);margin:0 auto 20px;max-width:680px;line-height:1.6}
-#pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}
+#galaxy{position:relative;background:#000;border:1px solid #2a2a2a;padding:26px 14px;overflow:hidden}
+.star{position:absolute;pointer-events:none}
+#pets{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .pet{background:transparent;border:none;padding:14px 8px 10px;text-align:center;cursor:pointer;transition:transform .18s,border-color .18s}
 .pet:hover{transform:translateY(-5px) scale(1.06)}
 .pet canvas{image-rendering:pixelated;width:84px;height:60px}
 .pet div{font-weight:600;margin-top:6px}
-.projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.proj h3{margin:0 0 8px}.proj h3 a{color:#fff;text-decoration:none}.proj h3 a:hover{color:#bbb}
-.proj p{margin:0;color:#d6d6d6;line-height:1.6;font-size:15px}
-.tag{display:inline-block;margin:12px 6px 0 0;padding:4px 10px;background:#222;color:#eee;font-size:12px;font-weight:700}
 footer{text-align:center;color:var(--muted);margin-top:56px;line-height:1.7}
 #follower{position:fixed;left:0;top:0;pointer-events:none;z-index:50;image-rendering:pixelated}
 .heart{position:fixed;pointer-events:none;z-index:60;font-size:20px;animation:rise 1.1s ease-out forwards}
@@ -97,16 +95,10 @@ footer{text-align:center;color:var(--muted);margin-top:56px;line-height:1.7}
  </div>
 
  <section>
-  <h2>♥ Pixel Pet Sanctuary ♥</h2>
-  <p class="lede">Thirty-four original kawaii pixel pets, hand-drawn in code. Click one to say hello —
+  <h2>PIXEL PET GALAXY</h2>
+  <p class="lede">Thirty-four original pixel pets, hand-drawn in code. Click one to say hello —
   Mochi the kitty will also follow your cursor around the page.</p>
-  <div id="pets"></div>
- </section>
-
- <section>
-  <h2>Featured projects</h2>
-  <p class="lede">Fintech infrastructure, payment tooling and a few joyful detours.</p>
-  <div class="projects" id="projects"></div>
+  <div id="galaxy"><div id="pets"></div></div>
  </section>
 
  <footer>
@@ -118,15 +110,6 @@ footer{text-align:center;color:var(--muted);margin-top:56px;line-height:1.7}
 <script>
 const DOTS = __DOTS__;
 const PETS = __PETS__;
-const PROJECTS = [
- ["USSD Banking Gateway","Private · available on request","Bilingual English/Kiswahili USSD menu engine with a double-entry ledger, idempotent transfers, argon2id PINs, circuit breakers, BullMQ queues, a hash-chained audit log and OpenTelemetry tracing.",["TypeScript","Fastify","PostgreSQL","Redis"]],
- ["Payment Timeline & Webhook Replay Lab","https://github.com/10974-Spec/intasend","Unofficial proposal demo (synthetic data): a merchant-facing timeline for every payment plus a sandbox that replays duplicate, late, failed and badly-signed webhooks.",["TypeScript","Fastify","BullMQ","Vitest"]],
- ["Payout Reconciler","https://github.com/10974-Spec/pesapal","Unofficial proposal demo: upload payout and bank CSVs, exact + fuzzy matching, aging buckets, explain-why mismatches and a dispute-pack PDF.",["TypeScript","PostgreSQL","CSV","PDF"]],
- ["Alien OS","https://github.com/10974-Spec/alien-linux-os","A Debian 13 LXQt Linux distribution (v0.1.0, amd64) built with a live-build pipeline.",["Debian","live-build","LXQt"]],
- ["Ryde","https://github.com/10974-Spec/ryde","Ride-hailing mobile app with maps, auth and card payments.",["React Native","Expo","Clerk","Stripe"]],
- ["Real-time Interview Platform","https://github.com/10974-Spec/interview-platform-","Video interview rooms with live collaborative coding.",["React","WebRTC","Sockets"]],
- ["Subscription Management API","https://github.com/10974-Spec/Subscription-Tracker-","Subscription tracking API with JWT auth and rate limiting.",["Node","Express","MongoDB","Arcjet"]]
-];
 
 /* ---- typing roles ---- */
 const roles=["Fintech & payments engineer","USSD gateway builder","TypeScript · Node · Fastify","M-Pesa Daraja integrator","Pixel-pet collector"];
@@ -181,13 +164,13 @@ PETS.forEach((pet,i)=>{const d=document.createElement('div');d.className='pet';
   d.animate([{transform:'translateY(0)'},{transform:'translateY(-16px) rotate(-4deg)'},{transform:'translateY(0)'}],{duration:450})};
  petBox.append(d)});
 
-/* ---- projects ---- */
-const projBox=document.getElementById('projects');
-PROJECTS.forEach(p=>{const d=document.createElement('div');d.className='card proj';
- const link=p[1].startsWith('http')?`<a href="${p[1]}">${p[0]}</a>`:p[0];
- d.innerHTML=`<h3>${link}</h3><p>${p[2]}</p>`+(p[1].startsWith('http')?'':`<span class="tag">${p[1]}</span>`)
-   +p[3].map(t=>`<span class="tag">${t}</span>`).join('');
- projBox.append(d)});
+/* ---- galaxy stars ---- */
+const galaxy=document.getElementById('galaxy');
+for(let i=0;i<160;i++){const st=document.createElement('div');st.className='star';
+ const sz=[2,2,3,4][i%4];st.style.width=st.style.height=sz+'px';
+ st.style.left=Math.random()*100+'%';st.style.top=Math.random()*100+'%';
+ st.style.background=['#fff','#c9d1d9','#8b949e','#fde68a','#a5f3fc'][i%5];
+ galaxy.append(st)}
 
 /* ---- cursor follower kitty ---- */
 const fol=document.getElementById('follower');drawPet(fol,PETS[0],5);
