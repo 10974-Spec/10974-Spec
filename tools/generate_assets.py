@@ -416,216 +416,206 @@ def contact_sheet():
     print("contact", img.size, len(PETS), "pets")
 
 # ---------- shared SVG bits ----------
-def stars(w, h, n=90, seed=7):
-    rnd = random.Random(seed); out=[]
-    cols = ["#FFFFFF","#FFD6F2","#A5F3FC","#DDD6FE","#FDE68A"]
+FONT = 'font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif"'
+MONO = 'font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"'
+
+def twinkles(w, h, n=40, seed=7, xmax=None):
+    """Flat white/grey square sparkles (flat colour, sharp corners)."""
+    rnd = random.Random(seed); out = []
     for i in range(n):
-        x,y = rnd.uniform(8,w-8), rnd.uniform(8,h-8)
-        r = rnd.choice([1,1.4,1.8,2.4]); c = rnd.choice(cols)
-        d = rnd.uniform(0,3)
-        out.append(f'<circle class="tw" cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="{c}" style="animation-delay:{d:.1f}s"/>')
+        x = rnd.uniform(10, (xmax or w) - 10); y = rnd.uniform(10, h - 10)
+        s = rnd.choice([3, 4, 5]); c = rnd.choice(["#FFFFFF", "#9A9A9A", "#5A5A5A"])
+        out.append(f'<rect class="tw" x="{x:.0f}" y="{y:.0f}" width="{s}" height="{s}" '
+                   f'fill="{c}" style="animation-delay:{rnd.uniform(0,3):.1f}s"/>')
     return "".join(out)
 
-def heart(x,y,s,color,delay):
-    return (f'<g transform="translate({x},{y}) scale({s})"><path class="floaty" style="animation-delay:{delay}s" '
-            f'd="M0 4 C0 1 3 -2 6 0 C9 -2 12 1 12 4 C12 8 6 11 6 13 C6 11 0 8 0 4Z" fill="{color}" opacity=".85"/></g>')
+# ---------- B/W transparent pixel portrait ----------
+PHOTO = os.path.expanduser("~/workspace/user/media_library/image/WhatsApp_Image_2026-12-07_at_8.40.57_PM.jpeg")
 
-def sparkle(x,y,s,color,delay):
-    return (f'<path class="tw" style="animation-delay:{delay}s" transform="translate({x},{y}) scale({s})" '
-            f'd="M6 0 L7.5 4.5 L12 6 L7.5 7.5 L6 12 L4.5 7.5 L0 6 L4.5 4.5Z" fill="{color}"/>')
+def portrait_cells(GW):
+    """Return (GW, GH, [(x, y, gray)]) — foreground only, background removed.
+    Edge flood-fill on near-black pixels removes the black backdrop; the
+    remaining head/beanie/glasses become chunky grayscale pixels."""
+    from collections import deque
+    from PIL import ImageOps
+    im = Image.open(PHOTO).convert("RGB").crop((210, 40, 1230, 1380))
+    gray = ImageOps.autocontrast(im.convert("L"), cutoff=0)
+    W, H = gray.size; px = gray.load()
+    bg = bytearray(W * H); dq = deque()
+    def seed(x, y):
+        if px[x, y] < 18 and not bg[y * W + x]:
+            bg[y * W + x] = 1; dq.append((x, y))
+    for x in range(W):
+        seed(x, 0); seed(x, H - 1)
+    for y in range(H):
+        seed(0, y); seed(W - 1, y)
+    while dq:
+        x, y = dq.popleft()
+        for nx, ny in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
+            if 0 <= nx < W and 0 <= ny < H and not bg[ny * W + nx] and px[nx, ny] < 18:
+                bg[ny * W + nx] = 1; dq.append((nx, ny))
+    mask = Image.frombytes("L", (W, H), bytes(0 if b else 255 for b in bg))
+    GH = round(GW * H / W)
+    small = gray.resize((GW, GH), Image.LANCZOS)
+    m = mask.resize((GW, GH), Image.LANCZOS)
+    cells = []
+    for y in range(GH):
+        for x in range(GW):
+            if m.getpixel((x, y)) < 110:
+                continue
+            v = small.getpixel((x, y))
+            v = int(255 * (v / 255) ** 1.35)                 # deepen midtones
+            v = int(round(v / 255 * 11) / 11 * 255)          # 12 gray levels
+            cells.append((x, y, v))
+    return GW, GH, cells
 
-FONT = 'font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif"'
+def gray_for(v, mode):
+    """Map source gray to display gray. dark = light grays for black/dark
+    backgrounds; light = dark grays for white/light backgrounds."""
+    return int(52 + v * 0.80) if mode == "dark" else int(15 + v * 0.66)
 
-# ---------- banner ----------
+def cells_svg(cells, px, mode, ox=0, oy=0, anim=True):
+    """Chunky square pixels with a 1px gap so every pixel stays visible."""
+    # No run-merging: every pixel is its own square with a gap, so the
+    # pixel grid stays clearly visible at README size.
+    out = []
+    for x, y, v in cells:
+        g = gray_for(v, mode)
+        cls = f' class="px b{(x + y) % 8}"' if anim else ""
+        out.append(f'<rect{cls} x="{ox + x * px}" y="{oy + y * px}" '
+                   f'width="{px - 1}" height="{px - 1}" fill="#{g:02x}{g:02x}{g:02x}"/>')
+    return "".join(out)
+
+PX_CSS = (".px{animation:pxwave 3.6s ease-in-out infinite}"
+          "@keyframes pxwave{0%,100%{opacity:.88}50%{opacity:1}}"
+          + "".join(f".b{i}{{animation-delay:{i * 0.24:.2f}s}}" for i in range(8)))
+
+def portrait():
+    GW, GH, cells = portrait_cells(52)
+    px = 7; W, H = GW * px, GH * px
+    for mode, fname in (("dark", "pixel-portrait-dark.svg"),
+                        ("light", "pixel-portrait-light.svg"),
+                        ("dark", "pixel-portrait.svg")):
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
+               f'viewBox="0 0 {W} {H}" role="img" '
+               f'aria-label="Emmanuel Nyakoe as black-and-white pixels, no background">'
+               f'<style>{PX_CSS}</style>{cells_svg(cells, px, mode)}</svg>')
+        open(f"{ASSETS}/{fname}", "w").write(svg)
+        print(fname, W, H, len(svg))
+    # Transparent grayscale PNG (chunky pixels, no background)
+    from PIL import ImageDraw
+    cell = 12
+    png = Image.new("RGBA", (GW * cell, GH * cell), (0, 0, 0, 0))
+    d = ImageDraw.Draw(png)
+    for x, y, v in cells:
+        g = gray_for(v, "dark")
+        d.rectangle([x * cell, y * cell, x * cell + cell - 2, y * cell + cell - 2],
+                    fill=(g, g, g, 255))
+    png.save(f"{ASSETS}/pixel-portrait.png")
+    json.dump({"w": GW, "h": GH,
+               "dots": [[x, y, gray_for(v, "dark")] for x, y, v in cells]},
+              open("/tmp/portrait-dots.json", "w"))
+    print("portrait png", png.size, "cells", len(cells))
+
+# ---------- banner: flat black sharp-corner card, portrait inside ----------
 def banner():
-    W,H = 1200,380
-    roles = ["Fintech &amp; payments engineer","USSD gateway builder","TypeScript · Node · Fastify",
-             "M-Pesa Daraja integrator","Pixel-pet collector"]
+    W, H = 1200, 400
+    roles = ["Fintech &amp; payments engineer", "USSD gateway builder",
+             "TypeScript · Node · Fastify", "M-Pesa Daraja integrator",
+             "Pixel-pet collector"]
     role_svg = "".join(
-        f'<text class="role" style="animation-delay:{i*3}s" x="600" y="252" text-anchor="middle" '
-        f'font-size="27" font-weight="600" fill="#A5F3FC" {FONT}>{r}</text>' for i,r in enumerate(roles))
-    walkers = ""
-    for i, idx in enumerate([0,1,8,13,17,24]):
-        pet = PETS[idx]
-        walkers += (f'<g class="walk" style="animation-delay:{-i*4.5}s"><g transform="translate(0,326)">'
-                    f'<g class="pet" style="animation-delay:{i*0.3:.1f}s;animation-duration:0.9s">'
-                    f'{pet_rects(pet[1], {**BASE_PAL, **pet[2]}, 5, pet[3])}</g></g></g>')
+        f'<text class="role" style="animation-delay:{i * 3}s" x="64" y="244" '
+        f'font-size="26" font-weight="600" fill="#FFFFFF" {MONO}>&gt; {r}</text>'
+        for i, r in enumerate(roles))
+    GW, GH, cells = portrait_cells(44)
+    portrait_svg = cells_svg(cells, 6, "dark", ox=876, oy=26)
+    pets = "".join(pet_group(PETS[idx], 64 + n * 92, 338, 4,
+                             delay=n * 0.3, dur=1.6 + (n % 3) * 0.3)
+                   for n, idx in enumerate([0, 1, 8, 12, 17, 24]))
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Emmanuel Nyakoe — Software Developer">
 <style>
- .tw{{animation:tw 2.6s ease-in-out infinite}}
- @keyframes tw{{0%,100%{{opacity:.25}}50%{{opacity:1}}}}
+ .tw{{animation:tw 2.6s ease-in-out infinite}} @keyframes tw{{0%,100%{{opacity:.2}}50%{{opacity:1}}}}
  .pet{{animation:bob 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}
- @keyframes bob{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-7px)}}}}
- .walk{{animation:walk 27s linear infinite}}
- @keyframes walk{{from{{transform:translateX(-90px)}}to{{transform:translateX(1260px)}}}}
+ @keyframes bob{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-6px)}}}}
  .role{{opacity:0;animation:role 15s ease-in-out infinite}}
- @keyframes role{{0%{{opacity:0;transform:translateY(10px)}}4%,17%{{opacity:1;transform:translateY(0)}}21%,100%{{opacity:0;transform:translateY(-10px)}}}}
- .floaty{{animation:floaty 4s ease-in-out infinite}}
- @keyframes floaty{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-12px)}}}}
- .aurora{{animation:drift 14s ease-in-out infinite alternate}}
- @keyframes drift{{from{{transform:translateX(-40px)}}to{{transform:translateX(40px)}}}}
- .cursor{{animation:blink 1s steps(1) infinite}}
- @keyframes blink{{50%{{opacity:0}}}}
+ @keyframes role{{0%{{opacity:0}}4%,17%{{opacity:1}}21%,100%{{opacity:0}}}}
+ {PX_CSS}
 </style>
-<defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#0D1117"/><stop offset=".55" stop-color="#1B1035"/><stop offset="1" stop-color="#2A0A2E"/>
- </linearGradient>
- <linearGradient id="name" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#FF6EC7"/><stop offset=".45" stop-color="#A78BFA"/><stop offset=".75" stop-color="#22D3EE"/><stop offset="1" stop-color="#34D399"/>
- </linearGradient>
- <radialGradient id="glowP"><stop offset="0" stop-color="#FF6EC7" stop-opacity=".55"/><stop offset="1" stop-color="#FF6EC7" stop-opacity="0"/></radialGradient>
- <radialGradient id="glowC"><stop offset="0" stop-color="#22D3EE" stop-opacity=".45"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
- <radialGradient id="glowV"><stop offset="0" stop-color="#7C3AED" stop-opacity=".6"/><stop offset="1" stop-color="#7C3AED" stop-opacity="0"/></radialGradient>
- <clipPath id="round"><rect width="{W}" height="{H}" rx="24"/></clipPath>
-</defs>
-<g clip-path="url(#round)">
- <rect width="{W}" height="{H}" fill="url(#bg)"/>
- <g class="aurora"><ellipse cx="240" cy="40" rx="420" ry="190" fill="url(#glowP)"/>
- <ellipse cx="980" cy="330" rx="460" ry="200" fill="url(#glowC)"/>
- <ellipse cx="640" cy="150" rx="520" ry="230" fill="url(#glowV)"/></g>
- {stars(W,H,110,11)}
- {heart(120,90,1.6,"#FF6EC7",0)}{heart(1050,80,1.3,"#FF8FBE",1.2)}{heart(980,180,1.0,"#F472B6",2.1)}
- {sparkle(200,180,1.4,"#FDE68A",.4)}{sparkle(1020,250,1.2,"#A5F3FC",1.6)}{sparkle(90,240,1.1,"#DDD6FE",2.4)}
- <text x="600" y="86" text-anchor="middle" font-size="21" letter-spacing="6" fill="#F9A8D4" {FONT}>♥ HELLO WORLD, I’M ♥</text>
- <text x="600" y="162" text-anchor="middle" font-size="76" font-weight="800" letter-spacing="2" fill="url(#name)" {FONT}>EMMANUEL NYAKOE</text>
- <text x="600" y="204" text-anchor="middle" font-size="24" fill="#E6EDF3" {FONT}>Software Developer @ Nemtel Systems · Nakuru, Kenya</text>
- {role_svg}
- <g {FONT} font-size="16" font-weight="700">
-  <rect x="352" y="272" width="150" height="34" rx="17" fill="#FF6EC7"/><text x="427" y="294" text-anchor="middle" fill="#1B1035">OPEN TO WORK</text>
-  <rect x="514" y="272" width="172" height="34" rx="17" fill="none" stroke="#22D3EE" stroke-width="2"/><text x="600" y="294" text-anchor="middle" fill="#A5F3FC">106+ PUBLIC REPOS</text>
-  <rect x="698" y="272" width="150" height="34" rx="17" fill="none" stroke="#A78BFA" stroke-width="2"/><text x="773" y="294" text-anchor="middle" fill="#DDD6FE">FINTECH · USSD</text>
- </g>
- <rect x="0" y="338" width="{W}" height="42" fill="#0D1117" opacity=".55"/>
- {walkers}
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" fill="#000000" stroke="#2A2A2A" stroke-width="2"/>
+{twinkles(W, H, 46, 11, xmax=840)}
+<text x="64" y="72" font-size="19" letter-spacing="6" fill="#9A9A9A" {MONO}>HELLO WORLD, I'M</text>
+<text x="62" y="148" font-size="66" font-weight="800" letter-spacing="1" fill="#FFFFFF" {FONT}>EMMANUEL NYAKOE</text>
+<rect x="64" y="168" width="120" height="6" fill="#FFFFFF"/>
+<text x="64" y="206" font-size="23" fill="#CCCCCC" {FONT}>Software Developer @ Nemtel Systems · Nakuru, Kenya</text>
+{role_svg}
+<g {FONT} font-size="15" font-weight="700">
+ <rect x="64" y="268" width="168" height="36" fill="#FFFFFF"/><text x="148" y="291" text-anchor="middle" fill="#000000">OPEN TO WORK</text>
+ <rect x="246" y="268" width="196" height="36" fill="none" stroke="#FFFFFF" stroke-width="2"/><text x="344" y="291" text-anchor="middle" fill="#FFFFFF">106+ PUBLIC REPOS</text>
+ <rect x="456" y="268" width="168" height="36" fill="none" stroke="#777777" stroke-width="2"/><text x="540" y="291" text-anchor="middle" fill="#CCCCCC">FINTECH · USSD</text>
 </g>
-<rect width="{W}" height="{H}" rx="24" fill="none" stroke="#FF6EC7" stroke-opacity=".45" stroke-width="2"/>
+{pets}
+{portrait_svg}
 </svg>'''
-    open(f"{ASSETS}/banner.svg","w").write(svg)
+    open(f"{ASSETS}/banner.svg", "w").write(svg)
     print("banner", len(svg))
 
-# ---------- pets sanctuary ----------
+# ---------- pets sanctuary: NO card wrap, transparent ----------
 def sanctuary():
-    cols = 6; rows = math.ceil(len(PETS)/cols)
-    cell_w, cell_h, px = 196, 168, 9
-    W = cols*cell_w + 24; H = rows*cell_h + 108
+    cols = 6; rows = math.ceil(len(PETS) / cols)
+    cell_w, cell_h, px = 196, 150, 9
+    W = cols * cell_w + 24; H = 76 + rows * cell_h
     cells = ""
     for i, pet in enumerate(PETS):
-        cx = 12 + (i%cols)*cell_w; cy = 84 + (i//cols)*cell_h
-        pet_w = 14*px
-        cells += f'<rect x="{cx+6}" y="{cy}" width="{cell_w-12}" height="{cell_h-14}" rx="18" fill="#161B2E" stroke="#2E2A4A"/>'
-        cells += pet_group(pet, cx + (cell_w-pet_w)//2, cy+18, px,
-                           delay=(i%7)*0.28, dur=2.0+(i%5)*0.35)
-        cells += (f'<text x="{cx+cell_w//2}" y="{cy+cell_h-30}" text-anchor="middle" font-size="17" '
-                  f'font-weight="600" fill="#E6EDF3" {FONT}>{pet[0]}</text>')
+        cx = 12 + (i % cols) * cell_w; cy = 76 + (i // cols) * cell_h
+        cells += pet_group(pet, cx + (cell_w - 14 * px) // 2, cy + 8, px,
+                           delay=(i % 7) * 0.28, dur=2.0 + (i % 5) * 0.35)
+        cells += (f'<text x="{cx + cell_w // 2}" y="{cy + cell_h - 24}" text-anchor="middle" '
+                  f'font-size="17" font-weight="600" fill="#8B949E" {FONT}>{pet[0]}</text>')
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Pixel Pet Sanctuary — {len(PETS)} original kawaii pixel pets">
 <style>
  .pet{{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}
  @keyframes bob{{0%,100%{{transform:translateY(0) rotate(-1.5deg)}}50%{{transform:translateY(-9px) rotate(1.5deg)}}}}
- .tw{{animation:tw 2.6s ease-in-out infinite}} @keyframes tw{{0%,100%{{opacity:.25}}50%{{opacity:1}}}}
 </style>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
- <stop offset="0" stop-color="#0D1117"/><stop offset=".6" stop-color="#1B1035"/><stop offset="1" stop-color="#2A0A2E"/></linearGradient>
- <linearGradient id="ttl" x1="0" x2="1"><stop offset="0" stop-color="#FF6EC7"/><stop offset=".5" stop-color="#A78BFA"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
- <clipPath id="round"><rect width="{W}" height="{H}" rx="24"/></clipPath></defs>
-<g clip-path="url(#round)"><rect width="{W}" height="{H}" fill="url(#bg)"/>
-{stars(W,H,80,23)}
-<text x="{W//2}" y="50" text-anchor="middle" font-size="36" font-weight="800" letter-spacing="3" fill="url(#ttl)" {FONT}>♥ PIXEL PET SANCTUARY ♥</text>
+<text x="{W // 2}" y="46" text-anchor="middle" font-size="34" font-weight="800" letter-spacing="4" fill="#8B949E" {FONT}>PIXEL PET SANCTUARY</text>
 {cells}
-</g><rect width="{W}" height="{H}" rx="24" fill="none" stroke="#A78BFA" stroke-opacity=".45" stroke-width="2"/></svg>'''
-    open(f"{ASSETS}/pixel-pets.svg","w").write(svg)
+</svg>'''
+    open(f"{ASSETS}/pixel-pets.svg", "w").write(svg)
     print("sanctuary", W, H, len(svg))
 
-# ---------- portrait ----------
-PHOTO = os.path.expanduser("~/workspace/user/media_library/image/WhatsApp_Image_2026-12-07_at_8.40.57_PM.jpeg")
-def portrait():
-    im = Image.open(PHOTO).convert("RGB")
-    crop = im.crop((210, 40, 1230, 1380))          # face + beanie, 1020x1340
-    crop = ImageEnhance.Color(crop).enhance(1.12)
-    crop = ImageEnhance.Contrast(crop).enhance(1.05)
-    GW, GH = 64, 84
-    small = crop.resize((GW, GH), Image.LANCZOS)
-    q = small.quantize(colors=56, method=Image.MEDIANCUT).convert("RGB")
-    # PNG pixel-art version
-    png = q.resize((GW*10, GH*10), Image.NEAREST)
-    bg = Image.new("RGB", (GW*10+40, GH*10+40), (13,17,23)); bg.paste(png,(20,20))
-    bg.save(f"{ASSETS}/pixel-portrait.png")
-    # SVG dots: skip near-black background, wave animation buckets
-    px = 9; W, H = GW*px+48, GH*px+96
-    dots = []
-    data = []
-    for y in range(GH):
-        for x in range(GW):
-            r,g,b = q.getpixel((x,y))
-            lum = 0.299*r+0.587*g+0.114*b
-            data.append([x,y,r,g,b])
-            if lum < 26:  # black backdrop -> faint star-dot occasionally
-                if (x*7+y*13) % 29 == 0:
-                    dots.append(f'<circle class="tw" cx="{24+x*px+4}" cy="{64+y*px+4}" r="1.6" fill="#A78BFA" style="animation-delay:{(x+y)%5*0.5:.1f}s"/>')
-                continue
-            bucket = (x+y) % 8
-            rad = 3.4 + min(1.2, lum/220)
-            dots.append(f'<circle class="d b{bucket}" cx="{24+x*px+4}" cy="{64+y*px+4}" r="{rad:.1f}" fill="#{r:02x}{g:02x}{b:02x}"/>')
-    bucket_css = "".join(f".b{i}{{animation-delay:{i*0.22:.2f}s}}" for i in range(8))
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Emmanuel as animated pixel dots">
-<style>
- .d{{animation:pulse 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}
- @keyframes pulse{{0%,100%{{transform:scale(1);opacity:.92}}50%{{transform:scale(1.28);opacity:1}}}}
- {bucket_css}
- .tw{{animation:tw 2.6s ease-in-out infinite}} @keyframes tw{{0%,100%{{opacity:.2}}50%{{opacity:1}}}}
-</style>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
- <stop offset="0" stop-color="#0D1117"/><stop offset="1" stop-color="#241038"/></linearGradient>
- <linearGradient id="ttl" x1="0" x2="1"><stop offset="0" stop-color="#FF6EC7"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
- <clipPath id="round"><rect width="{W}" height="{H}" rx="24"/></clipPath></defs>
-<g clip-path="url(#round)"><rect width="{W}" height="{H}" fill="url(#bg)"/>
-<text x="{W//2}" y="40" text-anchor="middle" font-size="24" font-weight="800" letter-spacing="4" fill="url(#ttl)" {FONT}>PIXEL EMMANUEL</text>
-{''.join(dots)}
-</g><rect width="{W}" height="{H}" rx="24" fill="none" stroke="#FF6EC7" stroke-opacity=".5" stroke-width="2"/></svg>'''
-    open(f"{ASSETS}/pixel-portrait.svg","w").write(svg)
-    json.dump({"w":GW,"h":GH,"dots":data}, open("/tmp/portrait-dots.json","w"))
-    print("portrait", W, H, len(svg), "dots", len(dots))
-
-# ---------- footer + divider ----------
+# ---------- footer + divider: flat, sharp, monochrome ----------
 def footer():
-    W,H = 1200,240
-    pets = "".join(pet_group(PETS[idx], 90+n*128, 142, 5, delay=n*0.3, dur=1.8+(n%3)*0.4)
-                   for n, idx in enumerate([0,1,8,12,13,17,19,23]))
+    W, H = 1200, 220
+    pets = "".join(pet_group(PETS[idx], 196 + n * 108, 150, 4,
+                             delay=n * 0.3, dur=1.8 + (n % 3) * 0.4)
+                   for n, idx in enumerate([0, 1, 8, 12, 13, 17, 19, 23]))
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Thanks for visiting">
 <style>
  .pet{{animation:bob 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}
- @keyframes bob{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-8px)}}}}
- .tw{{animation:tw 2.6s ease-in-out infinite}} @keyframes tw{{0%,100%{{opacity:.25}}50%{{opacity:1}}}}
- .wave{{animation:slide 9s linear infinite}} @keyframes slide{{from{{transform:translateX(0)}}to{{transform:translateX(-600px)}}}}
+ @keyframes bob{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-7px)}}}}
+ .tw{{animation:tw 2.6s ease-in-out infinite}} @keyframes tw{{0%,100%{{opacity:.2}}50%{{opacity:1}}}}
 </style>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
- <stop offset="0" stop-color="#2A0A2E"/><stop offset=".55" stop-color="#1B1035"/><stop offset="1" stop-color="#0D1117"/></linearGradient>
- <linearGradient id="ttl" x1="0" x2="1"><stop offset="0" stop-color="#FF6EC7"/><stop offset=".5" stop-color="#A78BFA"/><stop offset="1" stop-color="#34D399"/></linearGradient>
- <clipPath id="round"><rect width="{W}" height="{H}" rx="24"/></clipPath></defs>
-<g clip-path="url(#round)"><rect width="{W}" height="{H}" fill="url(#bg)"/>
-{stars(W,H,60,31)}
-<g class="wave" opacity=".5"><path d="M0 40 Q150 4 300 40 T600 40 T900 40 T1200 40 T1500 40 T1800 40 V0 H0Z" fill="#7C3AED"/></g>
-<text x="600" y="92" text-anchor="middle" font-size="38" font-weight="800" fill="url(#ttl)" {FONT}>Thanks for stopping by!</text>
-<text x="600" y="126" text-anchor="middle" font-size="20" fill="#E6EDF3" {FONT}>Let’s build something reliable, beautiful — and a little bit kawaii.</text>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" fill="#000000" stroke="#2A2A2A" stroke-width="2"/>
+{twinkles(W, H, 34, 31)}
+<text x="600" y="76" text-anchor="middle" font-size="38" font-weight="800" fill="#FFFFFF" {FONT}>Thanks for stopping by!</text>
+<text x="600" y="112" text-anchor="middle" font-size="20" fill="#BBBBBB" {FONT}>Let's build something reliable, beautiful — and a little bit kawaii.</text>
 {pets}
-</g><rect width="{W}" height="{H}" rx="24" fill="none" stroke="#22D3EE" stroke-opacity=".4" stroke-width="2"/></svg>'''
-    open(f"{ASSETS}/footer.svg","w").write(svg)
+</svg>'''
+    open(f"{ASSETS}/footer.svg", "w").write(svg)
     print("footer", len(svg))
 
 def divider():
-    svg = '''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="28" viewBox="0 0 1200 28" role="img" aria-label="divider">
-<style>.dash{animation:move 3s linear infinite}@keyframes move{to{stroke-dashoffset:-120}}
-.tw{animation:tw 2s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.3}50%{opacity:1}}</style>
-<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#FF6EC7"/><stop offset=".35" stop-color="#A78BFA"/><stop offset=".7" stop-color="#22D3EE"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
-<line x1="10" y1="14" x2="1190" y2="14" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-dasharray="26 14" class="dash"/>
-<path class="tw" transform="translate(594,7) scale(1.2)" d="M6 0 L7.5 4.5 L12 6 L7.5 7.5 L6 12 L4.5 7.5 L0 6 L4.5 4.5Z" fill="#FDE68A"/>
-<circle class="tw" cx="300" cy="14" r="4" fill="#FF6EC7"/><circle class="tw" cx="900" cy="14" r="4" fill="#22D3EE" style="animation-delay:1s"/>
+    svg = '''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="24" viewBox="0 0 1200 24" role="img" aria-label="divider">
+<style>.dash{animation:move 3s linear infinite}@keyframes move{to{stroke-dashoffset:-96}}</style>
+<line x1="8" y1="12" x2="1192" y2="12" stroke="#8B949E" stroke-width="3" stroke-dasharray="24 12" class="dash"/>
+<rect x="593" y="5" width="14" height="14" fill="#8B949E" transform="rotate(45 600 12)"/>
+<rect x="296" y="8" width="8" height="8" fill="#8B949E"/>
+<rect x="896" y="8" width="8" height="8" fill="#8B949E"/>
 </svg>'''
-    open(f"{ASSETS}/divider.svg","w").write(svg)
+    open(f"{ASSETS}/divider.svg", "w").write(svg)
     print("divider", len(svg))
 
 if __name__ == "__main__":
-    contact_sheet(); banner(); sanctuary(); portrait(); footer(); divider()
+    contact_sheet(); portrait(); banner(); sanctuary(); footer(); divider()
     # export pet data for interactive page
     pets_js = []
     for name,tpl,over,bow in PETS:

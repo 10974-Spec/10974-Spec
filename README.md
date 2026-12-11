@@ -4,18 +4,18 @@
 
 <br/>
 
-<a href="https://10974-spec.github.io/10974-Spec/"><img src="https://img.shields.io/badge/✨_INTERACTIVE_VERSION-Hover_the_pixel_dots-FF6EC7?style=for-the-badge" alt="Interactive version — hover the pixel dots"/></a>
-<a href="https://emmanuel-portfolio-vert.vercel.app"><img src="https://img.shields.io/badge/Portfolio-Visit-7C3AED?style=for-the-badge&logo=vercel&logoColor=white" alt="Portfolio"/></a>
-<a href="mailto:emmanuelnyakoe13@gmail.com"><img src="https://img.shields.io/badge/Email-Me-22D3EE?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/></a>
+<a href="https://10974-spec.github.io/10974-Spec/"><img src="https://img.shields.io/badge/INTERACTIVE_VERSION-Hover_the_pixels-000000?style=flat-square" alt="Interactive version — hover the pixel dots"/></a>
+<a href="https://emmanuel-portfolio-vert.vercel.app"><img src="https://img.shields.io/badge/Portfolio-Visit-FFFFFF?style=flat-square&logo=vercel&logoColor=black" alt="Portfolio"/></a>
+<a href="mailto:emmanuelnyakoe13@gmail.com"><img src="https://img.shields.io/badge/Email-Me-333333?style=flat-square&logo=gmail&logoColor=white" alt="Email"/></a>
 
 <br/>
 
-<a href="https://www.linkedin.com/in/web-dev-507569292"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
-<a href="https://instagram.com/popa_ly_"><img src="https://img.shields.io/badge/Instagram-@popa__ly_-E4405F?style=flat-square&logo=instagram&logoColor=white" alt="Instagram"/></a>
+<a href="https://www.linkedin.com/in/web-dev-507569292"><img src="https://img.shields.io/badge/LinkedIn-Connect-000000?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
+<a href="https://instagram.com/popa_ly_"><img src="https://img.shields.io/badge/Instagram-@popa__ly_-555555?style=flat-square&logo=instagram&logoColor=white" alt="Instagram"/></a>
 <a href="https://x.com/pasa_tkt"><img src="https://img.shields.io/badge/X-@pasa__tkt-000000?style=flat-square&logo=x&logoColor=white" alt="X"/></a>
-<a href="https://buymeacoffee.com/Emmanuel"><img src="https://img.shields.io/badge/Buy_Me_A_Coffee-Support-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" alt="Buy Me A Coffee"/></a>
-<img src="https://komarev.com/ghpvc/?username=10974-Spec&color=ff6ec7&style=flat-square&label=Profile+views" alt="Profile views"/>
-<a href="https://github.com/10974-Spec?tab=followers"><img src="https://img.shields.io/github/followers/10974-Spec?style=flat-square&color=a78bfa&label=Followers" alt="GitHub followers"/></a>
+<a href="https://buymeacoffee.com/Emmanuel"><img src="https://img.shields.io/badge/Buy_Me_A_Coffee-Support-FFFFFF?style=flat-square&logo=buymeacoffee&logoColor=black" alt="Buy Me A Coffee"/></a>
+<img src="https://komarev.com/ghpvc/?username=10974-Spec&color=000000&style=flat-square&label=Profile+views" alt="Profile views"/>
+<a href="https://github.com/10974-Spec?tab=followers"><img src="https://img.shields.io/github/followers/10974-Spec?style=flat-square&color=555555&label=Followers" alt="GitHub followers"/></a>
 
 </div>
 
@@ -26,8 +26,12 @@
 <table>
 <tr>
 <td width="320" valign="top">
-<img src="./assets/pixel-portrait.svg" alt="Emmanuel as animated pixel dots" width="300"/>
-<p align="center"><sub>That's me — 2,600+ animated dots.<br/><a href="https://10974-spec.github.io/10974-Spec/">Hover the interactive version →</a></sub></p>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="./assets/pixel-portrait-dark.svg"/>
+<source media="(prefers-color-scheme: light)" srcset="./assets/pixel-portrait-light.svg"/>
+<img src="./assets/pixel-portrait-dark.svg" alt="Emmanuel as black-and-white pixels, no background" width="300"/>
+</picture>
+<p align="center"><sub>That's me — black-and-white pixels, no background.<br/><a href="https://10974-spec.github.io/10974-Spec/">Hover the interactive version →</a></sub></p>
 </td>
 <td valign="top">
 
@@ -82,24 +86,24 @@ My favourite problems live where **money meets unreliable networks**: M-Pesa Dar
 
 <img src="https://skillicons.dev/icons?i=nodejs,express,postgres,redis,mongodb" alt="Node.js, Express, PostgreSQL, Redis, MongoDB"/>
 <img src="https://img.shields.io/badge/Fastify-000000?style=flat-square&logo=fastify&logoColor=white" alt="Fastify"/>
-<img src="https://img.shields.io/badge/BullMQ-FF6EC7?style=flat-square" alt="BullMQ"/>
-<img src="https://img.shields.io/badge/M--Pesa_Daraja-00A651?style=flat-square" alt="M-Pesa Daraja"/>
-<img src="https://img.shields.io/badge/USSD_Gateways-7C3AED?style=flat-square" alt="USSD gateways"/>
-<img src="https://img.shields.io/badge/Double--Entry_Ledgers-22D3EE?style=flat-square" alt="Double-entry ledgers"/>
-<img src="https://img.shields.io/badge/Idempotent_Transfers-34D399?style=flat-square" alt="Idempotent transfers"/>
+<img src="https://img.shields.io/badge/BullMQ-333333?style=flat-square" alt="BullMQ"/>
+<img src="https://img.shields.io/badge/M--Pesa_Daraja-000000?style=flat-square" alt="M-Pesa Daraja"/>
+<img src="https://img.shields.io/badge/USSD_Gateways-555555?style=flat-square" alt="USSD gateways"/>
+<img src="https://img.shields.io/badge/Double--Entry_Ledgers-333333?style=flat-square" alt="Double-entry ledgers"/>
+<img src="https://img.shields.io/badge/Idempotent_Transfers-777777?style=flat-square" alt="Idempotent transfers"/>
 
 **Frontend & Mobile**
 
 <img src="https://skillicons.dev/icons?i=react,html,css" alt="React, HTML, CSS"/>
-<img src="https://img.shields.io/badge/React_Native-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React Native"/>
-<img src="https://img.shields.io/badge/Expo-000020?style=flat-square&logo=expo&logoColor=white" alt="Expo"/>
+<img src="https://img.shields.io/badge/React_Native-000000?style=flat-square&logo=react&logoColor=white" alt="React Native"/>
+<img src="https://img.shields.io/badge/Expo-333333?style=flat-square&logo=expo&logoColor=white" alt="Expo"/>
 
 **DevOps, Observability & Tools**
 
 <img src="https://skillicons.dev/icons?i=docker,git,github,linux,bash,vscode,grafana,prometheus" alt="Docker, Git, GitHub, Linux, Bash, VS Code, Grafana, Prometheus"/>
-<img src="https://img.shields.io/badge/OpenTelemetry-425CC7?style=flat-square&logo=opentelemetry&logoColor=white" alt="OpenTelemetry"/>
-<img src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest"/>
-<img src="https://img.shields.io/badge/k6-7D64FF?style=flat-square&logo=k6&logoColor=white" alt="k6"/>
+<img src="https://img.shields.io/badge/OpenTelemetry-000000?style=flat-square&logo=opentelemetry&logoColor=white" alt="OpenTelemetry"/>
+<img src="https://img.shields.io/badge/Vitest-555555?style=flat-square&logo=vitest&logoColor=white" alt="Vitest"/>
+<img src="https://img.shields.io/badge/k6-333333?style=flat-square&logo=k6&logoColor=white" alt="k6"/>
 
 <img src="./assets/divider.svg" width="100%" alt=""/>
 
@@ -136,13 +140,13 @@ My favourite problems live where **money meets unreliable networks**: M-Pesa Dar
 
 <div align="center">
 
-<img src="https://github-readme-stats.shion.dev/api?username=10974-Spec&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=FF6EC7&icon_color=22D3EE&text_color=E6EDF3" alt="Emmanuel's GitHub stats" height="170"/>
-<img src="https://github-readme-stats.shion.dev/api/top-langs/?username=10974-Spec&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=FF6EC7&text_color=E6EDF3" alt="Top languages" height="170"/>
+<img src="https://github-readme-stats.shion.dev/api?username=10974-Spec&show_icons=true&hide_border=false&border_color=333333&border_radius=0&bg_color=000000&title_color=FFFFFF&icon_color=FFFFFF&text_color=DDDDDD" alt="Emmanuel's GitHub stats" height="170"/>
+<img src="https://github-readme-stats.shion.dev/api/top-langs/?username=10974-Spec&layout=compact&hide_border=false&border_color=333333&border_radius=0&bg_color=000000&title_color=FFFFFF&text_color=DDDDDD" alt="Top languages" height="170"/>
 
 <br/>
 
-<img src="https://streak-stats.demolab.com/?user=10974-Spec&theme=tokyonight&hide_border=true&background=0D1117&ring=FF6EC7&fire=FF6EC7&currStreakLabel=22D3EE" alt="GitHub streak" height="170"/>
-<img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=10974-Spec&theme=tokyonight" alt="Repos per language" height="170"/>
+<img src="https://streak-stats.demolab.com/?user=10974-Spec&hide_border=false&border=333333&border_radius=0&background=000000&stroke=333333&ring=FFFFFF&fire=FFFFFF&currStreakNum=FFFFFF&sideNums=DDDDDD&currStreakLabel=FFFFFF&sideLabels=BBBBBB&dates=888888" alt="GitHub streak" height="170"/>
+<img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=10974-Spec&theme=github_dark" alt="Repos per language" height="170"/>
 
 <br/><br/>
 
@@ -154,7 +158,7 @@ My favourite problems live where **money meets unreliable networks**: M-Pesa Dar
 
 <br/>
 
-<img src="https://quotes-github-readme.vercel.app/api?type=horizontal&theme=tokyonight" alt="Dev quote"/>
+<img src="https://quotes-github-readme.vercel.app/api?type=horizontal&theme=dark" alt="Dev quote"/>
 
 </div>
 
@@ -171,15 +175,15 @@ My favourite problems live where **money meets unreliable networks**: M-Pesa Dar
 
 <div align="center">
 
-<a href="https://emmanuel-portfolio-vert.vercel.app"><img src="https://img.shields.io/badge/Portfolio-emmanuel--portfolio-7C3AED?style=for-the-badge&logo=vercel&logoColor=white" alt="Portfolio"/></a>
-<a href="mailto:emmanuelnyakoe13@gmail.com"><img src="https://img.shields.io/badge/Email-emmanuelnyakoe13@gmail.com-22D3EE?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/></a>
-<a href="https://www.linkedin.com/in/web-dev-507569292"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
-<a href="https://10974-spec.github.io/10974-Spec/"><img src="https://img.shields.io/badge/Interactive_Profile-Play_with_the_dots-FF6EC7?style=for-the-badge" alt="Interactive profile"/></a>
+<a href="https://emmanuel-portfolio-vert.vercel.app"><img src="https://img.shields.io/badge/Portfolio-emmanuel--portfolio-000000?style=flat-square&logo=vercel&logoColor=white" alt="Portfolio"/></a>
+<a href="mailto:emmanuelnyakoe13@gmail.com"><img src="https://img.shields.io/badge/Email-emmanuelnyakoe13@gmail.com-333333?style=flat-square&logo=gmail&logoColor=white" alt="Email"/></a>
+<a href="https://www.linkedin.com/in/web-dev-507569292"><img src="https://img.shields.io/badge/LinkedIn-Connect-555555?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn"/></a>
+<a href="https://10974-spec.github.io/10974-Spec/"><img src="https://img.shields.io/badge/Interactive_Profile-Play_with_the_pixels-000000?style=flat-square" alt="Interactive profile"/></a>
 
 <br/><br/>
 
 <img src="./assets/footer.svg" alt="Thanks for stopping by" width="100%"/>
 
-<sub>Pixel portrait generated from my own photo · 34 original pixel pets drawn in code · animated SVGs live in <a href="./assets">assets/</a> · interactive canvas version in <a href="./docs/index.html">docs/</a></sub>
+<sub>Black-and-white pixel portrait (transparent, no background) generated from my own photo · 34 original pixel pets drawn in code · animated SVGs live in <a href="./assets">assets/</a> · interactive canvas version in <a href="./docs/index.html">docs/</a></sub>
 
 </div>
